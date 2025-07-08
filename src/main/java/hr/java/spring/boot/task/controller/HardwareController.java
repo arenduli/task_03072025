@@ -3,12 +3,11 @@ package hr.java.spring.boot.task.controller;
 import hr.java.spring.boot.task.domain.Hardware;
 import hr.java.spring.boot.task.dto.HardwareDTO;
 import hr.java.spring.boot.task.service.HardwareService;
+import hr.java.spring.boot.task.service.HardwareServiceImpl;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -17,6 +16,7 @@ import java.util.List;
 public class HardwareController {
 
     private final HardwareService hardwareService;
+    private HardwareServiceImpl service;
 
     public HardwareController(HardwareService hardwareService) {
         this.hardwareService = hardwareService;
@@ -29,12 +29,24 @@ public class HardwareController {
 
     @GetMapping("/{code}")
     public ResponseEntity<HardwareDTO> getHardwareByCode(@PathVariable String code) {
-        try {
-            Hardware.Type.valueOf(code.toUpperCase());  // osigurati da code odgovara definiranom tipu
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(null);
-        }
         return ResponseEntity.ok(hardwareService.getHardwareByCode(code));
+    }
+
+    @PostMapping
+    public ResponseEntity<Void> addHardware(@Valid @RequestBody HardwareDTO hardware) {
+        service.addHardware(hardware);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PutMapping("/{code}")
+    public ResponseEntity<Void> updateHardware(@PathVariable String code, @Valid @RequestBody HardwareDTO updatedHardware) {
+        service.updateHardware(code, updatedHardware);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @DeleteMapping("/{code}")
+    public ResponseEntity<Void> deleteHardware(@PathVariable String code) {
+        service.deleteHardware(code);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

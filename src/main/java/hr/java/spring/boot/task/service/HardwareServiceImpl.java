@@ -2,6 +2,7 @@ package hr.java.spring.boot.task.service;
 
 import hr.java.spring.boot.task.dto.HardwareDTO;
 import hr.java.spring.boot.task.repository.HardwareRepository;
+import hr.java.spring.boot.task.repository.HardwareRepositoryImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.stream.Collectors;
 public class HardwareServiceImpl implements HardwareService {
 
     private final HardwareRepository hardwareRepository;
+    private HardwareRepositoryImpl repository;
 
     public HardwareServiceImpl(HardwareRepository hardwareRepository) {
         this.hardwareRepository = hardwareRepository;
@@ -18,15 +20,24 @@ public class HardwareServiceImpl implements HardwareService {
 
     @Override
     public List<HardwareDTO> getAllHardware() {
-        return hardwareRepository.findAll().stream()
-                .map(hardware -> new HardwareDTO(hardware.getName(), hardware.getCode(), hardware.getPrice()))
-                .collect(Collectors.toList());
+        return repository.findAll();
     }
 
     @Override
     public HardwareDTO getHardwareByCode(String code) {
         return hardwareRepository.findByCode(code)
-                .map(hardware -> new HardwareDTO(hardware.getName(), hardware.getCode(), hardware.getPrice()))
                 .orElseThrow(() -> new RuntimeException("Hardware not found with code: " + code));
+    }
+
+    public void addHardware(HardwareDTO hardware) {
+        repository.save(hardware);
+    }
+
+    public void updateHardware(String code, HardwareDTO updatedHardware) {
+        repository.update(code, updatedHardware);
+    }
+
+    public void deleteHardware(String code) {
+        repository.deleteByCode(code);
     }
 }
